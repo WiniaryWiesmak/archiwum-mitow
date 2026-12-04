@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d12">
+  <meta name="description" content="Archiwum Mitów — interaktywny przewodnik po świecie Cthulhu, zakazanych księgach i mitologii H.P. Lovecrafta.">
+  <title>Archiwum Mitów — Cthulhu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #080d12;
+      --deep: #0c1519;
+      --panel: #101b20;
+      --panel-soft: #13211f;
+      --green: #78988a;
+      --green-bright: #a4c0ac;
+      --silver: #d3d8d5;
+      --muted: #8d9997;
+      --red: #a24345;
+      --line: rgba(195, 207, 201, .16);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+      --content: 1180px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--silver);
+      font: 15px/1.7 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 76% 18%, rgba(35, 67, 55, .22), transparent 36%),
+        radial-gradient(ellipse at 11% 76%, rgba(23, 42, 48, .25), transparent 38%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    ::selection { color: var(--silver); background: rgba(162, 67, 69, .65); }
+    .wrap { width: min(var(--content), calc(100% - 64px)); margin-inline: auto; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--green-bright);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 26px; height: 1px; background: var(--red); content: ""; }
+
+    /* Navigation */
+    .topbar {
+      position: absolute;
+      z-index: 20;
+      inset: 0 0 auto;
+      border-bottom: 1px solid rgba(211, 216, 213, .1);
+      background: rgba(8, 13, 18, .72);
+      backdrop-filter: blur(14px);
+    }
+    .nav {
+      display: flex;
+      height: 76px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(164, 192, 172, .5);
+      border-radius: 50%;
+      color: var(--green-bright);
+      font: 19px var(--serif);
+    }
+    .brand-name { font: 14px var(--serif); letter-spacing: .13em; text-transform: uppercase; }
+    .brand-name small { display: block; margin-top: 1px; color: var(--muted); font: 8px var(--sans); letter-spacing: .23em; }
+    .nav-links { display: flex; align-items: center; gap: 33px; }
+    .nav-links a {
+      position: relative;
+      padding: 8px 0;
+      color: #b6bfbb;
+      font-size: 11px;
+      letter-spacing: .07em;
+      transition: color .25s ease;
+    }
+    .nav-links a::after {
+      position: absolute;
+      right: 0;
+      bottom: 1px;
+      left: 0;
+      height: 1px;
+      background: var(--red);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+    .nav-links a:hover, .nav-links a[aria-current="location"] { color: var(--silver); }
+    .nav-links a:hover::after, .nav-links a[aria-current="location"]::after { transform: scaleX(1); }
+    .nav-cta {
+      padding: 10px 15px;
+      border: 1px solid rgba(164, 192, 172, .4);
+      color: var(--green-bright);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: background .25s ease, color .25s ease;
+    }
+    .nav-cta:hover { background: var(--green-bright); color: var(--ink); }
+    .menu-toggle { display: none; border: 0; background: none; cursor: pointer; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      display: flex;
+      min-height: 700px;
+      min-height: min(800px, 100svh);
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(8, 13, 18, .96) 0%, rgba(8, 13, 18, .82) 43%, rgba(8, 13, 18, .2) 100%);
+    }
+    .hero::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(0deg, var(--ink) 0%, transparent 20%, transparent 75%, rgba(8, 13, 18, .45) 100%),
+        radial-gradient(ellipse at 76% 52%, rgba(45, 80, 66, .22), transparent 39%),
+        repeating-linear-gradient(0deg, transparent 0, transparent 79px, rgba(192, 205, 198, .035) 80px);
+      content: "";
+    }
+    .hero-grid {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1.02fr .98fr;
+      align-items: center;
+      padding-top: 76px;
+    }
+    .hero-copy { position: relative; z-index: 2; padding: 58px 0 72px; }
+    .hero h1 {
+      max-width: 700px;
+      margin: 24px 0 19px;
+      color: #e2e5e2;
+      font: 400 clamp(58px, 8.3vw, 112px)/.93 var(--serif);
+      letter-spacing: -.055em;
+    }
+    .hero h1 span { display: block; color: var(--green-bright); font-style: italic; }
+    .hero-intro { max-width: 440px; margin: 25px 0 32px; color: #aab4af; font-size: 14px; }
+    .hero-actions { display: flex; align-items: center; gap: 23px; }
+    .button-primary {
+      display: inline-flex;
+      min-height: 47px;
+      align-items: center;
+      gap: 17px;
+      padding: 0 18px;
+      border: 1px solid var(--green-bright);
+      background: var(--green-bright);
+      color: #0b1211;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: background .25s ease, color .25s ease, transform .25s ease;
+    }
+    .button-primary:hover { transform: translateY(-3px); background: transparent; color: var(--green-bright); }
+    .button-primary span { font-size: 17px; }
+    .text-link { color: #c1c9c4; font-size: 11px; }
+    .text-link span { padding-left: 6px; color: var(--red); transition: padding .2s ease; }
+    .text-link:hover span { padding-left: 11px; }
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 57px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .09em;
+    }
+    .hero-note::before { width: 32px; height: 1px; background: var(--red); content: ""; }
+    .hero-art {
+      position: relative;
+      display: grid;
+      min-height: 490px;
+      place-items: center;
+      animation: art-arrive 1.4s .15s both cubic-bezier(.2,.7,.2,1);
+    }
+    .hero-art::before, .hero-art::after {
+      position: absolute;
+      width: min(37vw, 430px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(164, 192, 172, .2);
+      border-radius: 50%;
+      content: "";
+      animation: orbit 50s linear infinite;
+    }
+    .hero-art::after {
+      width: min(30vw, 350px);
+      border-color: rgba(162, 67, 69, .27);
+      animation-direction: reverse;
+      animation-duration: 39s;
+    }
+    .hero-portrait {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 400px);
+      height: auto;
+      filter: drop-shadow(0 0 42px rgba(58, 105, 78, .24));
+    }
+    .hero-caption {
+      position: absolute;
+      z-index: 2;
+      right: max(0px, calc(50% - 200px));
+      bottom: 15px;
+      padding: 8px 10px;
+      background: rgba(8, 13, 18, .8);
+      color: #c1cbc4;
+      font: italic 12px var(--serif);
+      letter-spacing: .04em;
+      transition: color .2s ease;
+    }
+    .hero-caption:hover { color: var(--green-bright); }
+    .hero-caption strong { display: block; margin-top: 5px; color: #d0d5d0; font: 10px var(--sans); letter-spacing: .18em; text-transform: uppercase; }
+    .coordinates { position: absolute; bottom: 32px; left: 32px; color: #65726f; font: 9px var(--sans); letter-spacing: .13em; }
+
+    /* Shared sections */
+    .section { padding: 116px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 44px; }
+    .section h2 { margin: 14px 0 0; color: #e0e3df; font: 400 clamp(38px, 5vw, 59px)/1.07 var(--serif); letter-spacing: -.035em; }
+    .section h2 em { color: var(--green-bright); font-weight: 400; }
+    .section-lead { max-width: 350px; margin: 0 0 5px; color: var(--muted); font-size: 12px; }
+    .section-number { color: rgba(211, 216, 213, .28); font: 13px var(--serif); letter-spacing: .12em; }
+    .divider { height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+    /* Codex */
+    .codex-layout { display: grid; grid-template-columns: 250px 1fr; gap: 65px; }
+    .codex-nav { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+    .codex-tab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 61px;
+      padding: 0 10px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: #8e9b95;
+      text-align: left;
+      cursor: pointer;
+      transition: color .25s ease, padding .25s ease, background .25s ease;
+    }
+    .codex-tab span:first-child { font: 16px var(--serif); }
+    .codex-tab span:last-child { color: #687671; font-size: 10px; }
+    .codex-tab:hover, .codex-tab[aria-selected="true"] { padding-left: 17px; background: rgba(120, 152, 138, .06); color: var(--green-bright); }
+    .codex-tab[aria-selected="true"] span:last-child { color: var(--red); }
+    .codex-panel { min-height: 310px; animation: panel-in .5s ease both; }
+    .codex-panel[hidden] { display: none; }
+    .codex-panel h3 { margin: 0 0 16px; color: #dce1dc; font: 31px var(--serif); }
+    .codex-panel p { max-width: 610px; margin: 0 0 17px; color: #9ba7a0; font-size: 13px; }
+    .codex-panel .quote { margin-top: 25px; padding: 14px 20px; border-left: 1px solid var(--red); color: #c2c9c3; font: italic 17px/1.55 var(--serif); }
+    .codex-meta { display: flex; gap: 25px; margin-top: 29px; color: #687671; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+
+    /* Timeline */
+    .timeline-section { background: linear-gradient(180deg, transparent, rgba(13, 24, 26, .72) 18%, rgba(13, 24, 26, .72) 85%, transparent); }
+    .timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding-top: 24px; }
+    .timeline::before { position: absolute; top: 31px; right: 12%; left: 12%; height: 1px; background: linear-gradient(90deg, transparent, rgba(164, 192, 172, .35), transparent); content: ""; }
+    .era { position: relative; padding-top: 38px; }
+    .era::before {
+      position: absolute;
+      top: 2px;
+      left: 0;
+      width: 9px;
+      height: 9px;
+      border: 1px solid var(--green-bright);
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 0 0 5px rgba(120, 152, 138, .08);
+      content: "";
+      transition: background .25s ease, box-shadow .25s ease;
+    }
+    .era:hover::before { background: var(--red); box-shadow: 0 0 0 8px rgba(162, 67, 69, .1); }
+    .era-year { color: var(--red); font-size: 10px; letter-spacing: .16em; }
+    .era h3 { margin: 10px 0 9px; color: #dce1dc; font: 21px var(--serif); }
+    .era p { margin: 0; color: #899690; font-size: 11px; }
+
+    /* Archive */
+    .archive-tools { display: flex; align-items: center; gap: 18px; }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; top: 50%; left: 12px; width: 15px; color: #87958f; transform: translateY(-50%); }
+    .search-input {
+      width: 220px;
+      height: 39px;
+      padding: 0 12px 0 36px;
+      border: 1px solid var(--line);
+      outline: 0;
+      background: rgba(255,255,255,.02);
+      color: var(--silver);
+      font-size: 11px;
+      transition: border-color .2s ease, width .25s ease;
+    }
+    .search-input:focus { width: 260px; border-color: rgba(164, 192, 172, .55); }
+    .filters { display: flex; gap: 5px; }
+    .filter-btn {
+      padding: 9px 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #87938d;
+      font-size: 9px;
+      letter-spacing: .06em;
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease;
+    }
+    .filter-btn:hover, .filter-btn[aria-pressed="true"] { border-color: var(--line); color: var(--green-bright); }
+    .archive-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .archive-card {
+      position: relative;
+      display: flex;
+      min-height: 226px;
+      flex-direction: column;
+      padding: 23px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(18, 30, 32, .9), rgba(11, 17, 21, .94));
+      transition: border-color .3s ease, transform .3s ease, background .3s ease;
+    }
+    .archive-card::after {
+      position: absolute;
+      right: -44px;
+      bottom: -84px;
+      width: 150px;
+      height: 150px;
+      border: 1px solid rgba(164, 192, 172, .1);
+      border-radius: 50%;
+      box-shadow: 0 0 0 17px rgba(164, 192, 172, .025), 0 0 0 34px rgba(164, 192, 172, .02);
+      content: "";
+      transition: transform .5s ease;
+    }
+    .archive-card:hover { transform: translateY(-5px); border-color: rgba(164, 192, 172, .42); background-color: var(--panel); }
+    .archive-card:hover::after { transform: scale(1.13) rotate(12deg); }
+    .archive-card[hidden] { display: none; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .card-type { color: var(--green-bright); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+    .card-id { color: #68746e; font: 11px var(--serif); }
+    .archive-card h3 { margin: 26px 0 8px; color: #d9dfd9; font: 24px var(--serif); }
+    .archive-card p { max-width: 260px; margin: 0; color: #899690; font-size: 11px; }
+    .card-open { position: relative; z-index: 1; margin-top: auto; padding-top: 20px; color: #b2bdb6; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .card-open span { color: var(--red); }
+    .empty-state { display: none; grid-column: 1 / -1; padding: 40px; border: 1px solid var(--line); color: var(--muted); text-align: center; }
+    .empty-state.visible { display: block; }
+
+    /* Closing */
+    .closing {
+      position: relative;
+      padding: 89px 0;
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(110deg, #101c1d, #0c1217 65%);
+    }
+    .closing::after { position: absolute; top: -105px; right: 8%; width: 340px; height: 340px; border: 1px solid rgba(164,192,172,.1); border-radius: 50%; box-shadow: 0 0 0 24px rgba(164,192,172,.025), 0 0 0 49px rgba(164,192,172,.02); content: ""; }
+    .closing-inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 34px; }
+    .closing h2 { margin: 13px 0 9px; color: #dce1dc; font: 36px var(--serif); }
+    .closing p { max-width: 500px; margin: 0; color: #929e98; font-size: 12px; }
+    footer { padding: 23px 0; border-top: 1px solid var(--line); color: #6f7a75; font-size: 9px; letter-spacing: .06em; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .footer-links { display: flex; gap: 19px; }
+    .footer-links a:hover { color: var(--silver); }
+
+    /* Motion and responsive layout */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @keyframes breathe { 0%, 100% { transform: scale(.98); opacity: .83; } 50% { transform: scale(1.025); opacity: 1; } }
+    @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes art-arrive { from { opacity: 0; transform: translateX(24px) scale(.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @media (min-width: 1100px) and (orientation: landscape) {
+      :root { --content: 1320px; }
+      .wrap { width: min(var(--content), calc(100% - 96px)); }
+      .hero { min-height: min(760px, 88svh); }
+      .hero-grid { grid-template-columns: 1fr 1fr; }
+      .hero-copy { padding: 48px 0 62px; }
+      .hero-art { min-height: 440px; }
+      .hero-portrait { width: min(100%, 400px); }
+      .section { padding: 96px 0; }
+      .codex-layout { grid-template-columns: 280px minmax(0, 1fr); gap: 78px; }
+      .archive-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr .8fr; }
+      .hero-art { min-height: 390px; }
+      .codex-layout { grid-template-columns: 210px 1fr; gap: 38px; }
+      .section-head { align-items: start; flex-direction: column; gap: 15px; }
+      .archive-tools { flex-wrap: wrap; }
+    }
+    @media (min-width: 1100px) and (orientation: landscape) and (max-width: 1300px) {
+      .wrap { width: calc(100% - 72px); }
+      .section { padding: 82px 0; }
+      .codex-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 50px; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 38px, var(--content)); }
+      .nav { height: 65px; }
+      .menu-toggle { display: grid; width: 40px; height: 40px; place-content: center; gap: 5px; }
+      .menu-toggle span { display: block; width: 19px; height: 1px; background: var(--silver); transition: transform .2s ease; }
+      .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3px) rotate(45deg); }
+      .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3px) rotate(-45deg); }
+      .nav-links {
+        position: absolute;
+        top: 64px;
+        right: 0;
+        left: 0;
+        display: none;
+        align-items: stretch;
+        gap: 0;
+        padding: 8px 19px 18px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(8, 13, 18, .97);
+      }
+      .nav-links.is-open { display: flex; flex-direction: column; }
+      .nav-links a { padding: 13px 0; border-bottom: 1px solid rgba(195,207,201,.08); }
+      .nav-cta { margin-top: 12px; text-align: center; }
+      .hero { min-height: 760px; min-height: 100svh; }
+      .hero-grid { grid-template-columns: 1fr; align-content: center; padding-top: 65px; }
+      .hero-copy { padding: 54px 0 0; }
+      .hero h1 { font-size: clamp(62px, 17vw, 94px); }
+      .hero-intro { max-width: 390px; }
+      .hero-note { margin-top: 33px; }
+      .hero-art { position: absolute; top: 22%; right: -25%; width: 85%; min-height: 340px; opacity: .44; pointer-events: none; }
+      .hero-art::before { width: min(78vw, 350px); }
+      .hero-art::after { width: min(62vw, 280px); }
+      .hero-caption { display: none; }
+      .coordinates { bottom: 21px; left: 19px; }
+      .section { padding: 80px 0; }
+      .section h2 { font-size: 43px; }
+      .section-head { margin-bottom: 30px; }
+      .codex-layout { grid-template-columns: 1fr; gap: 28px; }
+      .codex-nav { display: grid; grid-template-columns: 1fr 1fr; }
+      .codex-tab { min-height: 52px; border-right: 1px solid var(--line); }
+      .codex-panel { min-height: 0; }
+      .timeline { grid-template-columns: 1fr 1fr; row-gap: 27px; }
+      .timeline::before { display: none; }
+      .era { padding-top: 25px; }
+      .archive-tools { align-items: stretch; }
+      .search-wrap, .search-input { width: 100%; }
+      .search-input:focus { width: 100%; }
+      .filters { flex-wrap: wrap; }
+      .filter-btn { padding-inline: 8px; }
+      .archive-grid { grid-template-columns: 1fr; }
+      .archive-card { min-height: 194px; }
+      .closing-inner { align-items: flex-start; flex-direction: column; }
+      .closing h2 { font-size: 32px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Nawigacja główna">
+      <a class="brand" href="#poczatek" aria-label="Archiwum Mitów — strona główna">
+        <span class="brand-mark" aria-hidden="true">⌘</span>
+        <span class="brand-name">Archiwum Mitów<small>Nie otwieraj bez potrzeby</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Otwórz menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span>
+      </button>
+      <div class="nav-links" id="nav-links">
+        <a href="#kodeks">Kodeks</a>
+        <a href="#chronologia">Chronologia</a>
+        <a href="#archiwum">Archiwum</a>
+        <a class="nav-cta" href="#kontakt">Wejdź do archiwum <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="poczatek" aria-labelledby="hero-title">
+      <div class="hero-grid wrap">
+        <div class="hero-copy">
+          <div class="eyebrow">Akta osobliwe · numer 001</div>
+          <h1 id="hero-title">Nie śpi.<span>Czeka.</span></h1>
+          <p class="hero-intro">Na dnie oceanu, poza granicami ludzkiego poznania, pradawne bóstwo śni o chwili przebudzenia. Otwórz archiwum — jeśli naprawdę chcesz wiedzieć.</p>
+          <div class="hero-actions">
+            <a class="button-primary" href="#kodeks">Odkryj mitologię <span aria-hidden="true">↘</span></a>
+            <a class="text-link" href="#archiwum">Przejdź do akt <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-note">Dokumenty sklasyfikowane · dostęp dla wtajemniczonych</div>
+        </div>
+        <div class="hero-art">
+          <img class="hero-portrait" src="assets/cthulhu.png" alt="Mroczny wizerunek Cthulhu z mackowatą twarzą, skrzydłami i szponiastą dłonią">
+          <div class="hero-caption">
+            Cthulhu
+            <strong>Ten, który śpi w R’lyeh</strong>
+          </div>
+        </div>
+      </div>
+      <div class="coordinates">47° 09′ N &nbsp; / &nbsp; 126° 43′ W &nbsp; — &nbsp; OCEAN SPOKOJNY</div>
+    </section>
+
+    <section class="section wrap" id="kodeks" aria-labelledby="codex-title">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Wprowadzenie do mitów</div>
+          <h2 id="codex-title">Kodeks <em>nieznanego</em></h2>
+        </div>
+        <p class="section-lead">Świat jest starszy, mroczniejszy i bardziej obojętny, niż odważyliśmy się przypuszczać.</p>
+      </div>
+      <div class="codex-layout reveal">
+        <div class="codex-nav" role="tablist" aria-label="Rozdziały kodeksu">
+          <button class="codex-tab" id="tab-mity" role="tab" aria-selected="true" aria-controls="panel-mity" tabindex="0"><span>Mitologia</span><span>01</span></button>
+          <button class="codex-tab" id="tab-cthulhu" role="tab" aria-selected="false" aria-controls="panel-cthulhu" tabindex="-1"><span>Cthulhu</span><span>02</span></button>
+          <button class="codex-tab" id="tab-przedwieczni" role="tab" aria-selected="false" aria-controls="panel-przedwieczni" tabindex="-1"><span>Przedwieczni</span><span>03</span></button>
+          <button class="codex-tab" id="tab-motywy" role="tab" aria-selected="false" aria-controls="panel-motywy" tabindex="-1"><span>Motywy</span><span>04</span></button>
+        </div>
+        <div class="codex-content">
+          <article class="codex-panel" id="panel-mity" role="tabpanel" aria-labelledby="tab-mity">
+            <h3>Mitologia Cthulhu</h3>
+            <p>To nie jeden mit, lecz rozległy kosmos opowieści, w którym ludzkość jest zaledwie drobiną. Dawne istoty przybyły spoza gwiazd, a ich obecność przetrwała w snach, rytuałach i ruinach ukrytych przed wzrokiem.</p>
+            <p>W tej rzeczywistości wiedza nie zawsze przynosi oświecenie. Czasem uchyla drzwi, które powinny pozostać zamknięte.</p>
+            <div class="quote">„Najstarszym i najsilniejszym uczuciem ludzkości jest strach, a najstarszym i najsilniejszym rodzajem strachu jest strach przed nieznanym.”</div>
+            <div class="codex-meta"><span>Źródło: H. P. Lovecraft</span><span>Klasyfikacja: kosmiczna groza</span></div>
+          </article>
+          <article class="codex-panel" id="panel-cthulhu" role="tabpanel" aria-labelledby="tab-cthulhu" hidden>
+            <h3>Ten, który śpi</h3>
+            <p>Cthulhu spoczywa w R’lyeh — zatopionym mieście, którego geometria wymyka się ludzkiemu pojmowaniu. Jego ciało przypomina połączenie ośmiornicy, smoka i człowieka, a sam widok może złamać umysł.</p>
+            <p>Nie jest bogiem w ludzkim sensie. Jest echem niepojętej siły, której obojętność na los człowieka jest bardziej przerażająca niż gniew.</p>
+            <div class="quote">„W swoim domu w R’lyeh martwy Cthulhu czeka, śniąc.”</div>
+            <div class="codex-meta"><span>Siedziba: R’lyeh</span><span>Status: uśpiony</span></div>
+          </article>
+          <article class="codex-panel" id="panel-przedwieczni" role="tabpanel" aria-labelledby="tab-przedwieczni" hidden>
+            <h3>Przedwieczni i ich ślady</h3>
+            <p>Przedwieczni to istoty, których początki giną w mrokach kosmosu i czasu. Niektóre pozostawiły po sobie miasta na dnie mórz, inne — kult, który trwa pośród ludzi, nie rozumiejących jego prawdziwej natury.</p>
+            <p>Ich obecność odczytuje się z fragmentów: zbyt starych symboli, niespójnych relacji i opowieści przekazywanych szeptem.</p>
+            <div class="quote">Ślady są starsze od historii. Nie wszystkie należą do świata, jaki znamy.</div>
+            <div class="codex-meta"><span>Pochodzenie: nieustalone</span><span>Ostrzeżenie: nie badać samotnie</span></div>
+          </article>
+          <article class="codex-panel" id="panel-motywy" role="tabpanel" aria-labelledby="tab-motywy" hidden>
+            <h3>Granice ludzkiego poznania</h3>
+            <p>Kosmiczna groza Lovecrafta wyrasta z poczucia, że wszechświat nie został stworzony dla człowieka. Nauka i rozum, zwykle będące źródłem bezpieczeństwa, stają się narzędziami, które odsłaniają skalę naszej niewiedzy.</p>
+            <p>Powracają tu: kruche zdrowie psychiczne, zakazana wiedza, osamotnienie i niepokojące dziedzictwo przeszłości.</p>
+            <div class="quote">Czasem największą grozą jest świadomość, że nie jesteśmy w centrum opowieści.</div>
+            <div class="codex-meta"><span>Motyw: obojętność kosmosu</span><span>Skutek: utrata pewności</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section timeline-section" id="chronologia" aria-labelledby="timeline-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Ślady w czasie</div>
+            <h2 id="timeline-title">Oś <em>niepokoju</em></h2>
+          </div>
+          <p class="section-lead">Kilka dat, które dzieli od siebie więcej niż tylko czas.</p>
+        </div>
+        <div class="timeline reveal">
+          <article class="era">
+            <span class="era-year">1890 — 1900</span>
+            <h3>Początek snu</h3>
+            <p>Howard Phillips Lovecraft przychodzi na świat w Providence. Mieście, do którego powracać będą jego najciemniejsze opowieści.</p>
+          </article>
+          <article class="era">
+            <span class="era-year">1917 — 1925</span>
+            <h3>Pierwsze znaki</h3>
+            <p>Powstają wczesne historie grozy. W 1925 roku pisarz osiada w Nowym Jorku — obcym i niepokojącym labiryncie.</p>
+          </article>
+          <article class="era">
+            <span class="era-year">1926 — 1931</span>
+            <h3>Wezwanie R’lyeh</h3>
+            <p>Najważniejsze opowieści o Przedwiecznych nabierają kształtu. Wśród nich „Zew Cthulhu”, wydany w 1928 roku.</p>
+          </article>
+          <article class="era">
+            <span class="era-year">1937 — dziś</span>
+            <h3>Dziedzictwo mitu</h3>
+            <p>Historie przekraczają granice literatury i inspirują kolejne pokolenia autorów, artystów oraz twórców gier.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="archiwum" aria-labelledby="archive-title">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Czytelnia zamknięta</div>
+          <h2 id="archive-title">Archiwum <em>akt</em></h2>
+        </div>
+        <p class="section-lead">Przeszukuj zapiski, relacje i księgi. Uważaj, jakie pytania zadajesz.</p>
+      </div>
+      <div class="archive-tools reveal">
+        <label class="search-wrap">
+          <span class="visually-hidden">Szukaj w archiwum</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <input class="search-input" type="search" placeholder="Szukaj w archiwum..." aria-label="Szukaj w archiwum">
+        </label>
+        <div class="filters" role="group" aria-label="Filtruj według rodzaju akt">
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">Wszystkie</button>
+          <button class="filter-btn" type="button" data-filter="opowiesc" aria-pressed="false">Opowieści</button>
+          <button class="filter-btn" type="button" data-filter="istota" aria-pressed="false">Istoty</button>
+          <button class="filter-btn" type="button" data-filter="miejsce" aria-pressed="false">Miejsca</button>
+        </div>
+      </div>
+      <div class="archive-grid reveal" aria-live="polite">
+        <article class="archive-card" data-type="opowiesc" data-search="zew cthulhu opowieść statek morze">
+          <div class="card-top"><span class="card-type">Opowieść · 1928</span><span class="card-id">AKT 01</span></div>
+          <h3>Zew Cthulhu</h3>
+          <p>Rozsiane po świecie świadectwa prowadzą do tajemnicy, która śni pod oceanem.</p>
+          <a class="card-open" href="#kodeks">Otwórz kartę <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="archive-card" data-type="istota" data-search="cthulhu przedwieczny istota rlyeh">
+          <div class="card-top"><span class="card-type">Istota · Przedwieczny</span><span class="card-id">AKT 02</span></div>
+          <h3>Cthulhu</h3>
+          <p>Imię wypowiadane szeptem. Śpiący władca zatopionego miasta R’lyeh.</p>
+          <a class="card-open" href="#kodeks">Otwórz kartę <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="archive-card" data-type="miejsce" data-search="rlyeh miasto zatopione ocean miejsce">
+          <div class="card-top"><span class="card-type">Miejsce · Pacyfik</span><span class="card-id">AKT 03</span></div>
+          <h3>R’lyeh</h3>
+          <p>Miasto o niemożliwej geometrii. Zjawia się, gdy gwiazdy układają się właściwie.</p>
+          <a class="card-open" href="#kodeks">Otwórz kartę <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="archive-card" data-type="opowiesc" data-search="gory szalenstwa antarktyda ekspedycja opowieść">
+          <div class="card-top"><span class="card-type">Opowieść · 1936</span><span class="card-id">AKT 04</span></div>
+          <h3>W górach szaleństwa</h3>
+          <p>Ekspedycja na Antarktydę natrafia na ruiny starsze niż życie na Ziemi.</p>
+          <a class="card-open" href="#kodeks">Otwórz kartę <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="archive-card" data-type="istota" data-search="nyarlathotep chaos pełzający istota">
+          <div class="card-top"><span class="card-type">Istota · Posłaniec</span><span class="card-id">AKT 05</span></div>
+          <h3>Nyarlathotep</h3>
+          <p>Pełzający Chaos — ten, który chodzi wśród ludzi i przynosi obietnicę grozy.</p>
+          <a class="card-open" href="#kodeks">Otwórz kartę <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="archive-card" data-type="miejsce" data-search="arkham miasto uniwersytet miskatonic miejsce">
+          <div class="card-top"><span class="card-type">Miejsce · Massachusetts</span><span class="card-id">AKT 06</span></div>
+          <h3>Arkham</h3>
+          <p>Stare miasto skrywające Uniwersytet Miskatonic i jego niebezpieczną bibliotekę.</p>
+          <a class="card-open" href="#kodeks">Otwórz kartę <span aria-hidden="true">↗</span></a>
+        </article>
+        <p class="empty-state">Brak akt pasujących do wyszukiwania. Spróbuj innego hasła.</p>
+      </div>
+    </section>
+
+    <section class="closing" id="kontakt">
+      <div class="closing-inner wrap reveal">
+        <div>
+          <div class="eyebrow">Ostatnie ostrzeżenie</div>
+          <h2>Nie każda wiedza jest darem.</h2>
+          <p>Archiwum pozostaje otwarte. Pamiętaj jednak — niektóre historie potrafią odnaleźć czytelnika.</p>
+        </div>
+        <a class="button-primary" href="#poczatek">Wróć na powierzchnię <span aria-hidden="true">↑</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner wrap">
+      <span>© 2026 ARCHIWUM MITÓW &nbsp;·&nbsp; KU PAMIĘCI I PRZESTRODZE</span>
+      <div class="footer-links"><a href="#kodeks">Kodeks</a><a href="#chronologia">Chronologia</a><a href="#archiwum">Archiwum</a></div>
+    </div>
+  </footer>
+
+  <style>.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+  <script>
+    const tabs = Array.from(document.querySelectorAll('.codex-tab'));
+    const panels = Array.from(document.querySelectorAll('.codex-panel'));
+
+    function selectTab(tab, moveFocus) {
+      tabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+      });
+      if (moveFocus) tab.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab, false));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = index;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        selectTab(tabs[nextIndex], true);
+      });
+    });
+
+    const searchInput = document.querySelector('.search-input');
+    const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+    const cards = Array.from(document.querySelectorAll('.archive-card'));
+    const emptyState = document.querySelector('.empty-state');
+    let activeFilter = 'all';
+
+    function filterArchive() {
+      const query = searchInput.value.trim().toLocaleLowerCase('pl');
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const matchesType = activeFilter === 'all' || card.dataset.type === activeFilter;
+        const haystack = `${card.dataset.search} ${card.textContent}`.toLocaleLowerCase('pl');
+        const matchesSearch = !query || haystack.includes(query);
+        const visible = matchesType && matchesSearch;
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      emptyState.classList.toggle('visible', visibleCount === 0);
+    }
+
+    searchInput.addEventListener('input', filterArchive);
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        filterButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        filterArchive();
+      });
+    });
+
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    menuToggle.addEventListener('click', () => {
+      const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+      menuToggle.setAttribute('aria-expanded', String(!isOpen));
+      menuToggle.setAttribute('aria-label', isOpen ? 'Otwórz menu' : 'Zamknij menu');
+      navLinks.classList.toggle('is-open', !isOpen);
+    });
+    navLinks.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Otwórz menu');
+        navLinks.classList.remove('is-open');
+      });
+    });
+
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+    const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            navAnchors.forEach((anchor) => {
+              if (anchor.getAttribute('href') === `#${entry.target.id}`) anchor.setAttribute('aria-current', 'location');
+              else anchor.removeAttribute('aria-current');
+            });
+          }
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      sections.forEach((section) => sectionObserver.observe(section));
+    } else {
+      document.querySelectorAll('.reveal').forEach((element) => element.classList.add('is-visible'));
+    }
+  </script>
+</body>
+</html>
